@@ -271,7 +271,7 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
             </span>
           </button>
           {categoryOpen && (
-            <div className="px-3.5 pb-3.5 pt-1 flex flex-wrap gap-1.5 border-t border-[var(--border)]/60">
+            <div className="p-3.5 flex flex-wrap gap-1.5 border-t border-[var(--border)]/60">
               {CATEGORIES.map((c) => {
                 const active = category === c.id;
                 return (
@@ -317,7 +317,7 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
             </span>
           </button>
           {classificationOpen && (
-            <div className="px-3.5 pb-3.5 pt-1 flex flex-wrap gap-1.5 border-t border-[var(--border)]/60">
+            <div className="p-3.5 flex flex-wrap gap-1.5 border-t border-[var(--border)]/60">
               {EVENT_TYPE_OPTIONS.map((k) => {
                 const active = eventType === k.id;
                 return (
@@ -362,7 +362,7 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
             </span>
           </button>
           {extrasOpen && (
-            <div className="px-3.5 pb-3.5 pt-2.5 space-y-3 border-t border-[var(--border)]/60">
+            <div className="p-3.5 space-y-3 border-t border-[var(--border)]/60">
               <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
                 <span className="text-xs text-[var(--text-muted)]">
                   Count as Fixed Bill (Rent/EMI)

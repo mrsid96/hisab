@@ -8,17 +8,20 @@ import {
   RefreshCw,
   X,
 } from 'lucide-react';
+import { CATEGORIES } from '../lib/categories';
 import {
   calculateSourceBreakdownsFromLedger,
   formatRupees,
   type BudgetPulseSummary,
   type SourceBreakdown,
 } from '../lib/budgetMath';
+import { eventCountsAsExpense } from '../lib/finance/classification';
 import {
   buildSourceMap,
   formatMonthLabel,
 } from '../lib/finance/display';
 import { formatPaise, rupeesToPaise, toMonthKey } from '../lib/finance/money';
+import { calculateMonthlySpending } from '../lib/finance/spending';
 import { hapticTap } from '../lib/haptics';
 import { useModalBackHandler } from '../lib/modalBackStack';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
@@ -144,6 +147,41 @@ export function PulseTab({
     return ledger
       .filter((tx) => toMonthKey(tx.transactionDate) === pulse.monthKey && tx.type !== 'failed')
       .sort((a, b) => b.transactionDate - a.transactionDate)
+      .slice(0, 5);
+  }, [ledger, pulse.monthKey]);
+
+  const monthlyCategoryChart = useMemo(() => {
+    const spending = calculateMonthlySpending(ledger, pulse.monthKey, false);
+    const totalPaise = Array.from(spending.categoryTotalsPaise.values()).reduce((a, b) => a + b, 0);
+    const rows = CATEGORIES.map((c) => {
+      const amountPaise = spending.categoryTotalsPaise.get(c.id) || 0;
+      return {
+        id: c.id,
+        label: c.shortLabel,
+        color: c.color,
+        amountPaise,
+        pct: totalPaise > 0 ? Math.round((amountPaise / totalPaise) * 100) : 0,
+      };
+    })
+      .filter((r) => r.amountPaise > 0)
+      .sort((a, b) => b.amountPaise - a.amountPaise);
+    return { rows, totalPaise };
+  }, [ledger, pulse.monthKey]);
+
+  const topMerchants = useMemo(() => {
+    const map = new Map<string, { name: string; totalPaise: number; count: number }>();
+    for (const tx of ledger) {
+      if (toMonthKey(tx.transactionDate) !== pulse.monthKey) continue;
+      if (!eventCountsAsExpense(tx.type)) continue;
+      const name = (tx.merchant || tx.rawMerchant || 'Unknown').trim();
+      const key = name.toLowerCase();
+      const existing = map.get(key) || { name, totalPaise: 0, count: 0 };
+      existing.totalPaise += tx.amount;
+      existing.count += 1;
+      map.set(key, existing);
+    }
+    return Array.from(map.values())
+      .sort((a, b) => b.totalPaise - a.totalPaise)
       .slice(0, 5);
   }, [ledger, pulse.monthKey]);
 
@@ -394,6 +432,115 @@ export function PulseTab({
           </>
         )}
       </section>
+
+      {/* This Month Expenses by Category Chart */}
+      {monthlyCategoryChart.rows.length > 0 && (
+        <section className="cred-panel p-4 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="eyebrow">Expenses by Category</div>
+              <div className="font-display text-lg font-bold tabular-nums mt-0.5">
+                {formatPaise(monthlyCategoryChart.totalPaise)}
+              </div>
+            </div>
+            <span className="font-mono-card text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-[var(--surface-tint)] border border-[var(--border)] text-[var(--text-muted)]">
+              {formatMonthLabel(pulse.monthKey)}
+            </span>
+          </div>
+
+          <div className="h-3 rounded-full overflow-hidden flex gap-0.5 bg-[var(--surface-tint)]">
+            {monthlyCategoryChart.rows.map((cat) => (
+              <div
+                key={cat.id}
+                style={{
+                  width: `${Math.max(4, cat.pct)}%`,
+                  backgroundColor: cat.color,
+                }}
+                title={`${cat.label}: ${cat.pct}%`}
+              />
+            ))}
+          </div>
+
+          <div className="space-y-2.5 pt-0.5">
+            {monthlyCategoryChart.rows.map((cat) => {
+              const barPct =
+                monthlyCategoryChart.rows[0].amountPaise > 0
+                  ? Math.max(6, Math.round((cat.amountPaise / monthlyCategoryChart.rows[0].amountPaise) * 100))
+                  : 0;
+              return (
+                <div key={cat.id} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-2 font-semibold min-w-0 truncate">
+                      <span
+                        className="w-2.5 h-2.5 rounded-sm shrink-0"
+                        style={{ backgroundColor: cat.color }}
+                      />
+                      <span className="truncate">{cat.label}</span>
+                      <span className="font-mono-card text-[10px] text-[var(--text-faint)]">
+                        {cat.pct}%
+                      </span>
+                    </span>
+                    <span className="font-display font-bold tabular-nums shrink-0">
+                      {formatPaise(cat.amountPaise)}
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[var(--surface-tint)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-300"
+                      style={{ width: `${barPct}%`, backgroundColor: cat.color }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Top 5 Merchants / Payees (Current Month) */}
+      {topMerchants.length > 0 && (
+        <section className="cred-panel p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="eyebrow">Top 5 Merchants / Payees</span>
+            <span className="font-mono-card text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-[var(--surface-tint)] border border-[var(--border)] text-[var(--text-muted)]">
+              {formatMonthLabel(pulse.monthKey)}
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {topMerchants.map((m, idx) => {
+              const barPct =
+                topMerchants[0].totalPaise > 0
+                  ? Math.max(8, Math.round((m.totalPaise / topMerchants[0].totalPaise) * 100))
+                  : 0;
+              return (
+                <div key={m.name.toLowerCase()} className="space-y-1">
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="w-5 h-5 rounded-md bg-[var(--surface-tint)] border border-[var(--border)] font-mono-card text-[10px] font-bold text-[var(--gold-text)] flex items-center justify-center shrink-0">
+                        {idx + 1}
+                      </span>
+                      <span className="font-semibold truncate">{m.name}</span>
+                      <span className="font-mono-card text-[10px] text-[var(--text-faint)] shrink-0">
+                        {m.count}×
+                      </span>
+                    </div>
+                    <span className="font-display font-bold tabular-nums shrink-0">
+                      {formatPaise(m.totalPaise)}
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[var(--surface-tint)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[var(--gold)]/80 transition-all duration-300"
+                      style={{ width: `${barPct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Focused Recent Activity */}
       <section className="space-y-2.5">
