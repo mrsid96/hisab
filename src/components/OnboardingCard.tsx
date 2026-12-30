@@ -215,17 +215,27 @@ export function OnboardingCard({
                     </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void hapticTap();
-                      onStepChange(1);
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-[#E5C17B] transition"
-                  >
-                    Preview browser demo
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href="/hisab.apk"
+                      download="hisab.apk"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E5C17B] hover:bg-[#F2D79C] text-[#0B0B0E] text-xs font-bold uppercase tracking-wider transition"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Download Android APK
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void hapticTap();
+                        onStepChange(1);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-[#E5C17B] transition"
+                    >
+                      Preview browser demo
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -463,6 +473,18 @@ export function OnboardingCard({
               <div className="text-center text-[10px] font-medium tracking-[0.06em] uppercase text-[#8A8A98]">
                 No sign-in · No servers · Built for your phone
               </div>
+              {!Capacitor.isNativePlatform() && (
+                <div className="text-center pt-0.5">
+                  <a
+                    href="/hisab.apk"
+                    download="hisab.apk"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#E5C17B] hover:underline"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    Download Android APK
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         )}
