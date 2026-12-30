@@ -141,8 +141,9 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 backdrop-blur-xs sm:items-center">
-      <div className="cred-panel-sharp w-full max-w-lg max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-b-none sm:rounded-b-[20px] p-5 space-y-4 animate-sheet">
-        <div className="flex items-start justify-between gap-3">
+      <div className="cred-panel-sharp w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden rounded-b-none sm:rounded-b-[20px] animate-sheet">
+        {/* Sticky Top Header with Delete icon next to Close */}
+        <div className="shrink-0 px-5 pt-5 pb-3 border-b border-[var(--border)] flex items-start justify-between gap-3">
           <div>
             <p className="font-mono-card text-[11px] text-[var(--text-muted)]">
               {new Date(transaction.transactionDate).toLocaleString('en-IN', {
@@ -159,38 +160,29 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
               {formatPaise(transaction.amount)}
             </h3>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full p-2 bg-[var(--surface-tint)] text-[var(--text-muted)]"
-            aria-label="Close"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleDelete}
+              className="rounded-full p-2 bg-[var(--rose-soft)] border border-[var(--rose)]/30 text-[var(--rose-text)] disabled:opacity-60"
+              aria-label="Delete transaction"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-full p-2 bg-[var(--surface-tint)] text-[var(--text-muted)]"
+              aria-label="Close"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* Prominent Top Action Bar: Delete & Save */}
-        <div className="flex items-center gap-2.5 pb-2 border-b border-[var(--border)]">
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handleDelete}
-            className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-2xl bg-[var(--rose-soft)] border border-[var(--rose)]/35 text-[var(--rose-text)] font-bold text-xs uppercase tracking-wider disabled:opacity-60"
-            aria-label="Delete transaction"
-          >
-            <Trash2 className="w-4 h-4" />
-            <span>Delete</span>
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handleSave}
-            className="neopop-btn-accent flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 font-bold text-xs uppercase tracking-wider disabled:opacity-60"
-          >
-            <Check className="w-4 h-4" />
-            <span>{saving ? 'Saving...' : 'Save Changes'}</span>
-          </button>
-        </div>
+        {/* Scrollable Middle Body */}
+        <div className="flex-1 overflow-y-auto overflow-x-hidden p-5 space-y-4">
 
         {/* Core Transaction Details Card */}
         <div className="rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5 space-y-3">
@@ -463,47 +455,61 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
             ))}
           </div>
         )}
+        </div>
 
-        <div
-          className={`grid gap-2 ${
-            transaction.type !== 'cc_payment' && transaction.type !== 'emi_principal'
-              ? 'grid-cols-2'
-              : 'grid-cols-1'
-          }`}
-        >
-          {transaction.type !== 'cc_payment' && (
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleMoveToType('cc_payment', 'transfers')}
-              className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[var(--sky-soft)] border border-[var(--sky)]/30 text-[var(--sky-text)] text-[11px] font-bold uppercase tracking-wider disabled:opacity-60"
-            >
-              <CreditCard className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">To CC Bill</span>
-            </button>
-          )}
-          {transaction.type !== 'emi_principal' && (
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleMoveToType('emi_principal', 'bills')}
-              className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[var(--gold-soft)] border border-[var(--gold)]/30 text-[var(--gold-text)] text-[11px] font-bold uppercase tracking-wider disabled:opacity-60"
-            >
-              <Landmark className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">To Loan / EMI</span>
-            </button>
-          )}
-          {(transaction.type === 'cc_payment' || transaction.type === 'emi_principal') && (
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleMoveToType('expense', 'other')}
-              className="w-full inline-flex items-center justify-center gap-1.5 py-3 px-3 rounded-2xl bg-[var(--surface-tint)] border border-[var(--border)] text-[var(--text)] text-[11px] font-bold uppercase tracking-wider disabled:opacity-60"
-            >
-              <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Back to Expense</span>
-            </button>
-          )}
+        {/* Sticky Footer: Quick Reclassify + Full-Width Save Changes */}
+        <div className="shrink-0 px-5 pt-3 pb-5 border-t border-[var(--border)] bg-[var(--surface)] space-y-2.5 safe-bottom">
+          <div
+            className={`grid gap-2 ${
+              transaction.type !== 'cc_payment' && transaction.type !== 'emi_principal'
+                ? 'grid-cols-2'
+                : 'grid-cols-1'
+            }`}
+          >
+            {transaction.type !== 'cc_payment' && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleMoveToType('cc_payment', 'transfers')}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-[var(--sky-soft)] border border-[var(--sky)]/30 text-[var(--sky-text)] text-[11px] font-bold uppercase tracking-wider disabled:opacity-60"
+              >
+                <CreditCard className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">To CC Bill</span>
+              </button>
+            )}
+            {transaction.type !== 'emi_principal' && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleMoveToType('emi_principal', 'bills')}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-[var(--gold-soft)] border border-[var(--gold)]/30 text-[var(--gold-text)] text-[11px] font-bold uppercase tracking-wider disabled:opacity-60"
+              >
+                <Landmark className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">To Loan / EMI</span>
+              </button>
+            )}
+            {(transaction.type === 'cc_payment' || transaction.type === 'emi_principal') && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => handleMoveToType('expense', 'other')}
+                className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl bg-[var(--surface-tint)] border border-[var(--border)] text-[var(--text)] text-[11px] font-bold uppercase tracking-wider disabled:opacity-60"
+              >
+                <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Back to Expense</span>
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSave}
+            className="neopop-btn-accent w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 font-bold text-xs uppercase tracking-wider disabled:opacity-60"
+          >
+            <Check className="w-4 h-4" />
+            <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+          </button>
         </div>
       </div>
     </div>

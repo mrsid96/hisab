@@ -20,7 +20,7 @@ import {
   buildSourceMap,
   formatMonthLabel,
 } from '../lib/finance/display';
-import { formatPaise, rupeesToPaise, toMonthKey } from '../lib/finance/money';
+import { formatPaise, paiseToRupees, rupeesToPaise, toMonthKey } from '../lib/finance/money';
 import { calculateMonthlySpending } from '../lib/finance/spending';
 import { hapticTap } from '../lib/haptics';
 import { useModalBackHandler } from '../lib/modalBackStack';
@@ -391,7 +391,7 @@ export function PulseTab({
         </section>
       )}
 
-      {/* 3. Expenses by Category (Fluid Chip Grid + Stacked Bar) */}
+      {/* 3. Expenses by Category (Vertical Bar Graph) */}
       {monthlyCategoryChart.rows.length > 0 && (
         <section className="cred-panel p-4 space-y-3.5">
           <div className="flex items-center justify-between gap-2">
@@ -406,40 +406,41 @@ export function PulseTab({
             </span>
           </div>
 
-          <div className="h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-[var(--surface-tint)]">
-            {monthlyCategoryChart.rows.map((cat) => (
-              <div
-                key={cat.id}
-                style={{
-                  width: `${Math.max(4, cat.pct)}%`,
-                  backgroundColor: cat.color,
-                }}
-                title={`${cat.label}: ${cat.pct}%`}
-              />
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            {monthlyCategoryChart.rows.map((cat) => (
-              <div
-                key={cat.id}
-                className="flex-auto min-w-[calc(50%-0.25rem)] flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs"
-              >
-                <span className="inline-flex items-center gap-2 min-w-0">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: cat.color }}
-                  />
-                  <span className="font-semibold truncate">{cat.label}</span>
-                  <span className="font-mono-card text-[10px] text-[var(--text-faint)] shrink-0">
-                    {cat.pct}%
-                  </span>
-                </span>
-                <span className="font-display font-bold tabular-nums shrink-0">
-                  {formatPaise(cat.amountPaise)}
-                </span>
-              </div>
-            ))}
+          <div className="overflow-x-auto pb-1 -mx-1 px-1">
+            <div className="flex items-end gap-2.5 min-w-full">
+              {monthlyCategoryChart.rows.map((cat) => {
+                const maxPaise = monthlyCategoryChart.rows[0].amountPaise || 1;
+                const heightPct = Math.max(10, Math.round((cat.amountPaise / maxPaise) * 100));
+                const compactRupees = formatRupees(Math.round(paiseToRupees(cat.amountPaise)), true);
+                return (
+                  <div
+                    key={cat.id}
+                    className="flex-1 min-w-[48px] flex flex-col items-center gap-1.5"
+                  >
+                    <span className="font-mono-card text-[10px] font-bold tabular-nums text-[var(--text)] whitespace-nowrap">
+                      {compactRupees}
+                    </span>
+                    <div className="w-full h-28 rounded-xl bg-[var(--surface-tint)]/70 border border-[var(--border)]/60 flex items-end p-1 overflow-hidden">
+                      <div
+                        className="w-full rounded-lg transition-all duration-300"
+                        style={{
+                          height: `${heightPct}%`,
+                          backgroundColor: cat.color,
+                        }}
+                      />
+                    </div>
+                    <div className="text-center leading-tight">
+                      <div className="text-[11px] font-semibold truncate max-w-[54px]">
+                        {cat.label}
+                      </div>
+                      <div className="font-mono-card text-[9px] text-[var(--text-faint)]">
+                        {cat.pct}%
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}
