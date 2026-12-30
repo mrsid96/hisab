@@ -1193,6 +1193,42 @@ export async function mergePaymentSources(
   );
 }
 
+export async function deletePaymentSource(
+  sourceKey: string,
+): Promise<{ clearedLedger: number; clearedCandidates: number }> {
+  if (!sourceKey) return { clearedLedger: 0, clearedCandidates: 0 };
+
+  return db.transaction(
+    'rw',
+    [db.sources, db.ledger, db.candidates],
+    async () => {
+      const now = Date.now();
+      await db.sources.delete(sourceKey);
+
+      const ledgerRows = await db.ledger.where('accountId').equals(sourceKey).toArray();
+      for (const tx of ledgerRows) {
+        await db.ledger.update(tx.id, {
+          accountId: undefined,
+          updatedAt: now,
+        });
+      }
+
+      const candRows = await db.candidates.where('accountId').equals(sourceKey).toArray();
+      for (const cand of candRows) {
+        await db.candidates.update(cand.id, {
+          accountId: undefined,
+          updatedAt: now,
+        });
+      }
+
+      return {
+        clearedLedger: ledgerRows.length,
+        clearedCandidates: candRows.length,
+      };
+    },
+  );
+}
+
 export function exportTransactionsCsv(transactions: Transaction[]): string {
   const headers = [
     'Date',

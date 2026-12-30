@@ -156,6 +156,29 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
           </button>
         </div>
 
+        {/* Prominent Top Action Bar: Delete & Save */}
+        <div className="flex items-center gap-2.5 pb-2 border-b border-[var(--border)]">
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleDelete}
+            className="inline-flex items-center justify-center gap-1.5 py-3 px-4 rounded-2xl bg-[var(--rose-soft)] border border-[var(--rose)]/35 text-[var(--rose-text)] font-bold text-xs uppercase tracking-wider disabled:opacity-60"
+            aria-label="Delete transaction"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Delete</span>
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSave}
+            className="neopop-btn-accent flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 font-bold text-xs uppercase tracking-wider disabled:opacity-60"
+          >
+            <Check className="w-4 h-4" />
+            <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+          </button>
+        </div>
+
         <div className="grid grid-cols-3 gap-2">
           <div className="col-span-2">
             <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
@@ -395,26 +418,6 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
               <span className="truncate">Back to Expense</span>
             </button>
           )}
-        </div>
-
-        <div className="flex items-center gap-2 pt-1">
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="p-3.5 rounded-2xl bg-[var(--rose-soft)] text-[var(--rose-text)]"
-            aria-label="Delete transaction"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handleSave}
-            className="neopop-btn-accent flex-1 inline-flex items-center justify-center gap-2 py-3.5 px-4 font-bold text-xs uppercase tracking-wider"
-          >
-            <Check className="w-4 h-4" />
-            Save Changes
-          </button>
         </div>
       </div>
     </div>

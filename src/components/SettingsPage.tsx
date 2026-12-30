@@ -23,6 +23,7 @@ import {
 import { formatRupees, type SourceBreakdown } from '../lib/budgetMath';
 import { db, DEFAULT_SETTINGS, exportTransactionsCsv, updateSettings } from '../lib/db';
 import {
+  deletePaymentSource,
   ingestSmsBatch,
   mergePaymentSources,
   reprocessStoredRawMessages,
@@ -209,6 +210,15 @@ export function SettingsPage({
     onShowToast(
       `Merged into ${targetName} (${res.movedLedger} ledger, ${res.movedCandidates} pending moved).`,
     );
+  };
+
+  const handleDeleteSource = async (src: PaymentSource) => {
+    void hapticConfirm();
+    await deletePaymentSource(src.sourceKey);
+    if (editingSource?.sourceKey === src.sourceKey) {
+      setEditingSource(null);
+    }
+    onShowToast(`Removed ${src.nickname} (${src.sourceKey}).`);
   };
 
   const handleSaveBudgetAndBedtime = async () => {
@@ -491,47 +501,62 @@ export function SettingsPage({
                 {visibleSources.map((src) => {
                   const stats = breakdownMap.get(src.sourceKey);
                   return (
-                    <button
+                    <div
                       key={src.sourceKey}
-                      type="button"
-                      onClick={() => openEditSourceSheet(src)}
-                      className="w-full p-3.5 pl-4 flex items-center justify-between gap-3 text-left relative hover:bg-[var(--surface-tint)]/60 transition"
+                      className="p-3.5 pl-4 flex items-center justify-between gap-2 relative hover:bg-[var(--surface-tint)]/60 transition"
                     >
                       <div
                         className="absolute left-0 top-0 bottom-0 w-1"
                         style={{ backgroundColor: src.color }}
                       />
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-[var(--surface-tint)]"
-                          style={{ color: src.color }}
-                        >
-                          {src.type === 'credit_card' ? (
-                            <CreditCard className="w-4 h-4" />
-                          ) : src.type === 'cash' || src.type === 'wallet' ? (
-                            <Wallet className="w-4 h-4" />
-                          ) : (
-                            <Landmark className="w-4 h-4" />
-                          )}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-xs font-semibold truncate">{src.nickname}</div>
-                          <div className="font-mono-card text-[10px] text-[var(--text-faint)] truncate">
-                            {src.sourceKey}
-                            {src.monthlyLimit ? ` · Cap ${formatRupees(src.monthlyLimit)}` : ''}
+                      <button
+                        type="button"
+                        onClick={() => openEditSourceSheet(src)}
+                        className="flex-1 min-w-0 flex items-center justify-between gap-3 text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span
+                            className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-[var(--surface-tint)]"
+                            style={{ color: src.color }}
+                          >
+                            {src.type === 'credit_card' ? (
+                              <CreditCard className="w-4 h-4" />
+                            ) : src.type === 'cash' || src.type === 'wallet' ? (
+                              <Wallet className="w-4 h-4" />
+                            ) : (
+                              <Landmark className="w-4 h-4" />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold truncate">{src.nickname}</div>
+                            <div className="font-mono-card text-[10px] text-[var(--text-faint)] truncate">
+                              {src.sourceKey}
+                              {src.monthlyLimit ? ` · Cap ${formatRupees(src.monthlyLimit)}` : ''}
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        {stats && (
-                          <span className="font-display text-xs font-bold tabular-nums text-[var(--text-muted)]">
-                            {formatRupees(stats.netSpent)}
-                          </span>
-                        )}
-                        <Pencil className="w-3.5 h-3.5 text-[var(--text-faint)]" />
-                      </div>
-                    </button>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {stats && (
+                            <span className="font-display text-xs font-bold tabular-nums text-[var(--text-muted)]">
+                              {formatRupees(stats.netSpent)}
+                            </span>
+                          )}
+                          <Pencil className="w-3.5 h-3.5 text-[var(--text-faint)]" />
+                        </div>
+                      </button>
+
+                      {src.sourceKey !== 'CASH-WALLET' && (
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteSource(src)}
+                          className="p-1.5 rounded-lg text-[var(--text-faint)] hover:text-[var(--rose-text)] hover:bg-[var(--rose-soft)]/50 shrink-0"
+                          aria-label={`Delete ${src.nickname}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -987,13 +1012,25 @@ export function SettingsPage({
                   />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => void saveCardSettings(editingSource.sourceKey)}
-                  className="neopop-btn w-full py-3.5 text-xs font-bold uppercase tracking-wider"
-                >
-                  Save Account Changes
-                </button>
+                <div className="flex items-center gap-2.5">
+                  {editingSource.sourceKey !== 'CASH-WALLET' && (
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteSource(editingSource)}
+                      className="inline-flex items-center justify-center gap-1.5 py-3.5 px-4 rounded-2xl bg-[var(--rose-soft)] border border-[var(--rose)]/35 text-[var(--rose-text)] text-xs font-bold uppercase tracking-wider shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>Delete</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void saveCardSettings(editingSource.sourceKey)}
+                    className="neopop-btn flex-1 py-3.5 text-xs font-bold uppercase tracking-wider"
+                  >
+                    Save Account Changes
+                  </button>
+                </div>
               </div>
 
               {otherSources.length > 0 && (
