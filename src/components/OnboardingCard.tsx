@@ -685,62 +685,105 @@ export function OnboardingCard({
               </div>
             )}
 
-            {step === 3 && (
-              <div className="space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
-                    <Sparkles className="w-4 h-4" />
+            {step === 3 && (() => {
+              const isNativeApp = Capacitor.isNativePlatform();
+              return (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h2 className="font-display text-lg font-bold leading-tight">
+                        {userName.trim() ? `Ready, ${userName.trim()}.` : 'Ready to launch.'}
+                      </h2>
+                      <p className="text-[11px] text-[#9898A6]">
+                        {isNativeApp
+                          ? "Grant local SMS read access to scan this month's spends."
+                          : 'Your clean on-device ledger is ready for tracking.'}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="font-display text-lg font-bold leading-tight">
-                      {userName.trim() ? `Ready, ${userName.trim()}.` : 'Ready to launch.'}
-                    </h2>
-                    <p className="text-[11px] text-[#9898A6]">
-                      Grant local SMS read access to scan this month&apos;s spends.
-                    </p>
-                  </div>
-                </div>
 
-                <div className="p-3.5 rounded-xl bg-[#181820] border border-white/10 space-y-2 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-[#9898A6]">Monthly Cap</span>
-                    <strong className="font-display tabular-nums text-[#F6F5F0]">
-                      ₹{parsedBudget.toLocaleString('en-IN')}
-                    </strong>
+                  <div className="p-3.5 rounded-xl bg-[#181820] border border-white/10 space-y-2 text-xs">
+                    <div className="flex justify-between">
+                      <span className="text-[#9898A6]">Monthly Cap</span>
+                      <strong className="font-display tabular-nums text-[#F6F5F0]">
+                        ₹{parsedBudget.toLocaleString('en-IN')}
+                      </strong>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#9898A6]">Salary Credited</span>
+                      <strong className="font-mono-card text-[#F2D79C]">Day {salaryDay}</strong>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-[#9898A6]">Bedtime Check-In</span>
+                      <strong className="font-mono-card text-[#F6F5F0]">
+                        {formatTime(hour, minute)}
+                      </strong>
+                    </div>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#9898A6]">Salary Credited</span>
-                    <strong className="font-mono-card text-[#F2D79C]">Day {salaryDay}</strong>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#9898A6]">Bedtime Check-In</span>
-                    <strong className="font-mono-card text-[#F6F5F0]">
-                      {formatTime(hour, minute)}
-                    </strong>
-                  </div>
-                </div>
 
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    disabled={scanning}
-                    onClick={() => submit(true)}
-                    className="neopop-btn-accent w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 font-bold text-xs uppercase tracking-[0.12em] disabled:opacity-60"
-                  >
-                    {scanning ? 'Scanning SMS Inbox...' : 'Connect SMS & Enter Hisab'}
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={scanning}
-                    onClick={() => submit(false)}
-                    className="w-full py-2 text-xs font-medium text-[#8E8E9E] hover:text-white"
-                  >
-                    Skip SMS scan for now
-                  </button>
+                  {isNativeApp ? (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        disabled={scanning}
+                        onClick={() => submit(true)}
+                        className="neopop-btn-accent w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 font-bold text-xs uppercase tracking-[0.12em] disabled:opacity-60"
+                      >
+                        {scanning ? 'Scanning SMS Inbox...' : 'Connect SMS & Enter Hisab'}
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={scanning}
+                        onClick={() => submit(false)}
+                        className="w-full py-2 text-xs font-medium text-[#8E8E9E] hover:text-white"
+                      >
+                        Skip SMS scan for now
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {/* Mobile Browser / iOS PWA: clean empty ledger (no test data) */}
+                      <button
+                        type="button"
+                        disabled={scanning}
+                        onClick={() => submit(false)}
+                        className={`${!isNativeOrPwa ? 'md:hidden ' : ''}neopop-btn-accent w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 font-bold text-xs uppercase tracking-[0.12em] disabled:opacity-60`}
+                      >
+                        Enter Hisab
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+
+                      {/* Desktop Browser Demo: load sample data or start empty */}
+                      {!isNativeOrPwa && (
+                        <div className="hidden md:block space-y-2">
+                          <button
+                            type="button"
+                            disabled={scanning}
+                            onClick={() => submit(true)}
+                            className="neopop-btn-accent w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 font-bold text-xs uppercase tracking-[0.12em] disabled:opacity-60"
+                          >
+                            {scanning ? 'Loading Demo Data...' : 'Load Demo Data & Enter Hisab'}
+                            <ArrowRight className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={scanning}
+                            onClick={() => submit(false)}
+                            className="w-full py-2 text-xs font-medium text-[#8E8E9E] hover:text-white"
+                          >
+                            Start with empty ledger
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
           </div>
         )}
       </section>
