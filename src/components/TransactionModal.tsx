@@ -3,7 +3,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ArrowLeftRight, Check, ChevronDown, CreditCard, History, Landmark, MessageSquareText, Trash2, X } from 'lucide-react';
 import { CATEGORIES, VIBE_OPTIONS } from '../lib/categories';
 import { db } from '../lib/db';
-import { deleteLedgerTransaction, editLedgerTransaction } from '../lib/finance/ledger';
+import {
+  convertLedgerTxToBillOrLoan,
+  deleteLedgerTransaction,
+  editLedgerTransaction,
+} from '../lib/finance/ledger';
 import { formatPaise, paiseToRupees, rupeesToPaise } from '../lib/finance/money';
 import { useModalBackHandler } from '../lib/modalBackStack';
 import { useBodyScrollLock } from '../lib/useBodyScrollLock';
@@ -116,18 +120,24 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
   ) => {
     setSaving(true);
     try {
-      await editLedgerTransaction(
-        transaction.id,
-        {
-          merchant: merchant.trim() || transaction.merchant,
-          type: nextType,
-          category: nextCategory,
-          isFixed: false,
-          accountId: accountId || transaction.accountId,
-          note: note.trim(),
-        },
-        rememberRule,
-      );
+      if (nextType === 'cc_payment') {
+        await convertLedgerTxToBillOrLoan(transaction.id, 'cc');
+      } else if (nextType === 'emi_principal') {
+        await convertLedgerTxToBillOrLoan(transaction.id, 'loan');
+      } else {
+        await editLedgerTransaction(
+          transaction.id,
+          {
+            merchant: merchant.trim() || transaction.merchant,
+            type: nextType,
+            category: nextCategory,
+            isFixed: false,
+            accountId: accountId || transaction.accountId,
+            note: note.trim(),
+          },
+          rememberRule,
+        );
+      }
       onClose();
     } finally {
       setSaving(false);

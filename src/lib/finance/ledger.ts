@@ -1063,6 +1063,72 @@ export async function convertBillOrLoanToExpense(kind: 'cc' | 'loan', id: string
   });
 }
 
+export async function convertLedgerTxToBillOrLoan(
+  txId: string,
+  kind: 'cc' | 'loan',
+): Promise<void> {
+  const now = Date.now();
+  await db.transaction('rw', [db.ledger, db.ccBills, db.loanBills, db.events], async () => {
+    const tx = await db.ledger.get(txId);
+    if (!tx) return;
+
+    const d = new Date(tx.transactionDate);
+    const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const rawMessageId = tx.rawMessageIds?.[0] || tx.id;
+
+    if (kind === 'cc') {
+      const billId = makeId('cc');
+      await db.ccBills.put({
+        id: billId,
+        rawMessageId,
+        sourceKey: tx.accountId || 'OTHER',
+        bankName: tx.bankName || tx.merchant,
+        cardLast4: tx.accountLast4 ?? null,
+        totalDuePaise: tx.amount,
+        minDuePaise: null,
+        dueDateText: null,
+        dueDateMs: null,
+        statementDate: tx.transactionDate,
+        monthKey,
+        dismissed: false,
+        updatedAt: now,
+      });
+      await db.events.add({
+        id: makeId('evt'),
+        transactionId: tx.id,
+        action: 'reclassified',
+        changes: { convertedTo: 'cc_bill', billId },
+        createdAt: now,
+      });
+    } else {
+      const loanId = makeId('loan');
+      await db.loanBills.put({
+        id: loanId,
+        rawMessageId,
+        sourceKey: tx.accountId || 'OTHER',
+        lenderName: tx.bankName || tx.merchant,
+        loanLast4: tx.accountLast4 ?? null,
+        amountPaise: tx.amount,
+        dueDateText: null,
+        dueDateMs: null,
+        noticeDate: tx.transactionDate,
+        monthKey,
+        dismissed: false,
+        updatedAt: now,
+      });
+      await db.events.add({
+        id: makeId('evt'),
+        transactionId: tx.id,
+        action: 'reclassified',
+        changes: { convertedTo: 'loan_bill', loanId },
+        createdAt: now,
+      });
+    }
+
+    await db.ledger.delete(txId);
+  });
+}
+
 export async function upsertMerchantRule(params: {
   rawToken: string;
   displayName: string;

@@ -641,7 +641,7 @@ export function SourcesTab({
           </span>
         </div>
 
-        {ccBills.statements.length === 0 && ccBills.groups.length === 0 ? (
+        {ccBills.statements.length === 0 ? (
           <div className="space-y-2.5">
             <p className="text-xs text-[var(--text-faint)]">
               No credit card statements or bill payments matched in {formatMonthLabel(viewMonthKey)} yet.
@@ -711,36 +711,6 @@ export function SourcesTab({
                 </button>
               );
             })}
-
-            {ccBills.groups.map((grp) => (
-              <div
-                key={grp.label}
-                className="rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border)] overflow-hidden"
-              >
-                <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-[var(--border)]">
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold truncate">{grp.label}</div>
-                    <div className="text-[10px] text-[var(--text-faint)]">
-                      {grp.txs.length} {grp.txs.length === 1 ? 'bill payment' : 'bill payments'}
-                    </div>
-                  </div>
-                  <div className="font-display text-sm font-bold tabular-nums text-[var(--sky-text)] shrink-0">
-                    {formatPaise(grp.totalPaise)}
-                  </div>
-                </div>
-                <div className="divide-y divide-[var(--border)]">
-                  {grp.txs.map((tx) => (
-                    <TransactionRow
-                      key={tx.id}
-                      tx={tx}
-                      source={tx.accountId ? sourceLookup.get(tx.accountId) : undefined}
-                      dateMode="smart"
-                      onSelect={onSelectTx}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
           </div>
         )}
       </section>
@@ -761,7 +731,7 @@ export function SourcesTab({
           </span>
         </div>
 
-        {loanEmis.reminders.length === 0 && loanEmis.paidItems.length === 0 ? (
+        {loanEmis.reminders.length === 0 ? (
           <div className="space-y-2.5">
             <p className="text-xs text-[var(--text-faint)]">
               No loan or EMI reminders matched in {formatMonthLabel(viewMonthKey)} yet.
@@ -828,28 +798,6 @@ export function SourcesTab({
                 </button>
               );
             })}
-
-            {loanEmis.paidItems.length > 0 && (
-              <div className="rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border)] overflow-hidden">
-                <div className="px-3.5 py-2 border-b border-[var(--border)] flex items-center justify-between text-xs">
-                  <span className="font-semibold">Recorded EMI Payments</span>
-                  <span className="font-display font-bold tabular-nums text-[var(--gold-text)]">
-                    {formatPaise(loanEmis.paidTotalPaise)}
-                  </span>
-                </div>
-                <div className="divide-y divide-[var(--border)]">
-                  {loanEmis.paidItems.map((tx) => (
-                    <TransactionRow
-                      key={tx.id}
-                      tx={tx}
-                      source={tx.accountId ? sourceLookup.get(tx.accountId) : undefined}
-                      dateMode="smart"
-                      onSelect={onSelectTx}
-                    />
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
       </section>
