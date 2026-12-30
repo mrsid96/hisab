@@ -6,6 +6,8 @@
     <string name="custom_url_scheme">in.mrsid96.hisab</string>
     <string name="widget_runway_description">Monthly runway, safe/day pace, today spend, and month-end forecast</string>
     <string name="widget_1x1_description">Compact Safe/Day and Today spend badge</string>
+    <string name="widget_1x1_spent_description">Compact Spent So Far and % of monthly cap</string>
+    <string name="widget_1x1_left_description">Compact Left to Spend and Safe/Day pace</string>
     <string name="widget_2x1_description">Remaining budget and Safe/Day pace pill</string>
     <string name="widget_4x1_description">Horizontal runway, Safe/Day, and Today strip</string>
 </resources>

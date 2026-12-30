@@ -27,10 +27,14 @@ interface SmsReaderPlugin {
 export interface HomeWidgetPayload {
   monthLabel: string;
   remaining: string;
+  spentSoFar: string;
+  budgetCap: string;
   capSub: string;
   safePerDay: string;
   todaySpend: string;
   estEnd: string;
+  topCategory: string;
+  pendingCount: number;
   paceStatus: 'on_track' | 'watch' | 'over';
   estOver: boolean;
   pctUsed: number;

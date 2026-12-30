@@ -282,22 +282,40 @@ export default function App() {
   useEffect(() => {
     const monthPrefix = new Date().toLocaleDateString('en-IN', { month: 'short' }).toUpperCase();
     const isOver = pulse.remainingBudget < 0;
+    const sp = calculateMonthlySpending(ledger, pulse.monthKey, false);
+    let topCatId = '';
+    let topCatPaise = 0;
+    sp.categoryTotalsPaise.forEach((amt, catId) => {
+      if (amt > topCatPaise) {
+        topCatPaise = amt;
+        topCatId = catId;
+      }
+    });
+    const topCategoryLabel =
+      topCatPaise > 0
+        ? `${topCatId.charAt(0).toUpperCase() + topCatId.slice(1)} ${formatPaise(topCatPaise)}`
+        : 'No spends yet';
+
     void syncAndroidHomeWidget({
       monthLabel: `${monthPrefix} ${isOver ? 'SPENT · OVER CAP' : 'LEFT TO SPEND'}`,
       remaining: isOver
         ? formatPaise(pulse.netTrackedSpendPaise)
         : formatPaise(pulse.remainingBudgetPaise),
+      spentSoFar: formatPaise(pulse.netTrackedSpendPaise),
+      budgetCap: formatPaise(pulse.monthlyBudgetPaise),
       capSub: isOver
         ? `${formatPaise(Math.abs(pulse.remainingBudgetPaise))} over ${formatPaise(pulse.monthlyBudgetPaise)} · ${pulse.daysRemaining}d left`
         : `${formatPaise(pulse.netTrackedSpendPaise)} spent of ${formatPaise(pulse.monthlyBudgetPaise)} · ${pulse.daysRemaining}d left`,
       safePerDay: formatPaise(pulse.safePerDayPaise),
       todaySpend: formatPaise(rupeesToPaise(pulse.todaySpend)),
       estEnd: formatRupees(pulse.projectedMonthEnd, true),
+      topCategory: topCategoryLabel,
+      pendingCount: pulse.pendingCount,
       paceStatus: pulse.paceStatus,
       estOver: pulse.projectedDelta > 0,
       pctUsed: Math.min(100, Math.max(0, pulse.percentUsed)),
     });
-  }, [pulse]);
+  }, [pulse, ledger]);
 
   const finishTour = () => {
     setTourStep(null);

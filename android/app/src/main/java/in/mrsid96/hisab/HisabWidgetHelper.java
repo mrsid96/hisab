@@ -21,6 +21,8 @@ public final class HisabWidgetHelper {
         updateProvider(context, manager, HisabWidget2x1Provider.class, 2);
         updateProvider(context, manager, HisabWidget4x1Provider.class, 3);
         updateProvider(context, manager, HisabRunwayWidgetProvider.class, 4);
+        updateProvider(context, manager, HisabWidgetSpent1x1Provider.class, 5);
+        updateProvider(context, manager, HisabWidgetLeft1x1Provider.class, 6);
     }
 
     public static void updateProvider(
@@ -46,10 +48,14 @@ public final class HisabWidgetHelper {
 
         String monthLabel = prefs.getString("monthLabel", "MONTHLY RUNWAY");
         String remaining = prefs.getString("remaining", "₹35,000");
+        String spentSoFar = prefs.getString("spentSoFar", "₹0");
+        String budgetCap = prefs.getString("budgetCap", "₹35,000");
         String capSub = prefs.getString("capSub", "Open Hisab to sync SMSs");
         String safePerDay = prefs.getString("safePerDay", "₹1,167");
         String todaySpend = prefs.getString("todaySpend", "₹0");
         String estEnd = prefs.getString("estEnd", "₹0");
+        String topCategory = prefs.getString("topCategory", "No spends yet");
+        int pendingCount = prefs.getInt("pendingCount", 0);
         String paceStatus = prefs.getString("paceStatus", "on_track");
         boolean estOver = prefs.getBoolean("estOver", false);
         int pctUsed = Math.max(0, Math.min(100, prefs.getInt("pctUsed", 0)));
@@ -86,12 +92,29 @@ public final class HisabWidgetHelper {
             views.setTextViewText(R.id.widget_4x1_safe, safePerDay);
             views.setTextColor(R.id.widget_4x1_safe, safeColor);
             views.setTextViewText(R.id.widget_4x1_today, todaySpend);
+        } else if (mode == 5) {
+            views = new RemoteViews(context.getPackageName(), R.layout.widget_hisab_1x1_spent);
+            views.setTextViewText(R.id.widget_1x1_spent, spentSoFar);
+            views.setTextViewText(R.id.widget_1x1_cap, pctUsed + "% OF " + budgetCap);
+        } else if (mode == 6) {
+            views = new RemoteViews(context.getPackageName(), R.layout.widget_hisab_1x1_left);
+            views.setTextViewText(R.id.widget_1x1_left_label, "over".equals(paceStatus) ? "SPENT" : "LEFT");
+            views.setTextViewText(R.id.widget_1x1_left_val, remaining);
+            views.setTextColor(R.id.widget_1x1_left_val, heroColor);
+            views.setTextViewText(R.id.widget_1x1_left_safe, "SAFE " + safePerDay + "/D");
+            views.setTextColor(R.id.widget_1x1_left_safe, safeColor);
         } else {
             views = new RemoteViews(context.getPackageName(), R.layout.widget_hisab_runway);
             views.setTextViewText(R.id.widget_month_label, monthLabel);
+            views.setTextViewText(
+                R.id.widget_pending_badge,
+                pendingCount > 0 ? pendingCount + " PENDING" : ""
+            );
             views.setTextViewText(R.id.widget_remaining, remaining);
             views.setTextColor(R.id.widget_remaining, heroColor);
             views.setTextViewText(R.id.widget_cap_sub, capSub);
+            views.setTextViewText(R.id.widget_spent_so_far, spentSoFar);
+            views.setTextViewText(R.id.widget_top_category, topCategory);
             views.setTextViewText(R.id.widget_safe_per_day, safePerDay);
             views.setTextColor(R.id.widget_safe_per_day, safeColor);
             views.setTextViewText(R.id.widget_today, todaySpend);

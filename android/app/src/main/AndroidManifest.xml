@@ -47,6 +47,30 @@
         </receiver>
 
         <receiver
+            android:name=".HisabWidgetSpent1x1Provider"
+            android:exported="true"
+            android:label="Hisab Spent So Far (1×1)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hisab_widget_1x1_spent_info" />
+        </receiver>
+
+        <receiver
+            android:name=".HisabWidgetLeft1x1Provider"
+            android:exported="true"
+            android:label="Hisab Left / Runway (1×1)">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hisab_widget_1x1_left_info" />
+        </receiver>
+
+        <receiver
             android:name=".HisabWidget2x1Provider"
             android:exported="true"
             android:label="Hisab Pill (2×1)">
