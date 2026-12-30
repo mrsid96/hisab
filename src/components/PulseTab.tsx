@@ -108,7 +108,6 @@ export function PulseTab({
   onAddManual,
 }: Props) {
   const [inspectSource, setInspectSource] = useState<SourceBreakdown | null>(null);
-  const [catChartStyle, setCatChartStyle] = useState<'donut' | 'top4' | 'bento' | 'list'>('donut');
   const [catShowAll, setCatShowAll] = useState(false);
   useBodyScrollLock(inspectSource !== null);
   useModalBackHandler(inspectSource !== null, () => setInspectSource(null));
@@ -393,7 +392,7 @@ export function PulseTab({
         </section>
       )}
 
-      {/* 3. Expenses by Category (4 Interactive Preview Modes) */}
+      {/* 3. Expenses by Category (Donut Chart + Ranked Legend) */}
       {monthlyCategoryChart.rows.length > 0 && (() => {
         const rows = monthlyCategoryChart.rows;
         const totalPaise = monthlyCategoryChart.totalPaise || 1;
@@ -416,266 +415,80 @@ export function PulseTab({
               </span>
             </div>
 
-            {/* Preview Switcher */}
-            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[var(--surface-tint)] border border-[var(--border)]">
-              {(
-                [
-                  { id: 'donut', label: 'Donut' },
-                  { id: 'top4', label: 'Top 4' },
-                  { id: 'bento', label: 'Bento' },
-                  { id: 'list', label: 'List' },
-                ] as const
-              ).map((opt) => {
-                const active = catChartStyle === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      void hapticTap();
-                      setCatChartStyle(opt.id);
-                      setCatShowAll(false);
-                    }}
-                    className={`py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition ${
-                      active
-                        ? 'bg-[var(--surface-elevated)] text-[var(--gold-text)] border border-[var(--gold)]/35 shadow-sm'
-                        : 'text-[var(--text-faint)] hover:text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Option 1: Donut / Ring Chart + Compact Ranked Legend */}
-            {catChartStyle === 'donut' && (
-              <div className="flex items-center gap-4 pt-1">
-                <div className="relative w-28 h-28 shrink-0">
-                  <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
-                    <circle
-                      cx="60"
-                      cy="60"
-                      r={radius}
-                      fill="none"
-                      stroke="var(--surface-tint)"
-                      strokeWidth="14"
-                    />
-                    {rows.map((cat) => {
-                      const segLen = (cat.amountPaise / totalPaise) * circumference;
-                      const dashArray = `${Math.max(2, segLen - 1.5)} ${circumference}`;
-                      const dashOffset = -cumulativeLen;
-                      cumulativeLen += segLen;
-                      return (
-                        <circle
-                          key={cat.id}
-                          cx="60"
-                          cy="60"
-                          r={radius}
-                          fill="none"
-                          stroke={cat.color}
-                          strokeWidth="14"
-                          strokeDasharray={dashArray}
-                          strokeDashoffset={dashOffset}
-                          strokeLinecap="butt"
-                        />
-                      );
-                    })}
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-                    <span className="font-display text-base font-extrabold tabular-nums leading-none">
-                      {topCat.pct}%
-                    </span>
-                    <span className="text-[10px] font-semibold text-[var(--text-muted)] truncate max-w-[64px] mt-0.5">
-                      {topCat.label}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex-1 min-w-0 space-y-2">
-                  {(catShowAll ? rows : rows.slice(0, 5)).map((cat) => (
-                    <div
-                      key={cat.id}
-                      className="flex items-center justify-between gap-2 text-xs"
-                    >
-                      <span className="inline-flex items-center gap-1.5 min-w-0">
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: cat.color }}
-                        />
-                        <span className="font-semibold truncate">{cat.label}</span>
-                        <span className="font-mono-card text-[10px] text-[var(--text-faint)] shrink-0">
-                          {cat.pct}%
-                        </span>
-                      </span>
-                      <span className="font-display font-bold tabular-nums shrink-0">
-                        {formatRupees(Math.round(paiseToRupees(cat.amountPaise)), true)}
-                      </span>
-                    </div>
-                  ))}
-                  {rows.length > 5 && (
-                    <button
-                      type="button"
-                      onClick={() => setCatShowAll((v) => !v)}
-                      className="text-[11px] font-semibold text-[var(--gold-text)]"
-                    >
-                      {catShowAll ? 'Show top 5' : `+${rows.length - 5} more`}
-                    </button>
-                  )}
+            <div className="flex items-center gap-4 pt-1">
+              <div className="relative w-28 h-28 shrink-0">
+                <svg viewBox="0 0 120 120" className="w-full h-full -rotate-90">
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r={radius}
+                    fill="none"
+                    stroke="var(--surface-tint)"
+                    strokeWidth="14"
+                  />
+                  {rows.map((cat) => {
+                    const segLen = (cat.amountPaise / totalPaise) * circumference;
+                    const dashArray = `${Math.max(2, segLen - 1.5)} ${circumference}`;
+                    const dashOffset = -cumulativeLen;
+                    cumulativeLen += segLen;
+                    return (
+                      <circle
+                        key={cat.id}
+                        cx="60"
+                        cy="60"
+                        r={radius}
+                        fill="none"
+                        stroke={cat.color}
+                        strokeWidth="14"
+                        strokeDasharray={dashArray}
+                        strokeDashoffset={dashOffset}
+                        strokeLinecap="butt"
+                      />
+                    );
+                  })}
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
+                  <span className="font-display text-base font-extrabold tabular-nums leading-none">
+                    {topCat.pct}%
+                  </span>
+                  <span className="text-[10px] font-semibold text-[var(--text-muted)] truncate max-w-[64px] mt-0.5">
+                    {topCat.label}
+                  </span>
                 </div>
               </div>
-            )}
 
-            {/* Option 2: Top 4 Horizontal Bars + Collapsible Rest */}
-            {catChartStyle === 'top4' && (
-              <div className="space-y-2.5">
-                {(catShowAll ? rows : rows.slice(0, 4)).map((cat) => {
-                  const barPct =
-                    topCat.amountPaise > 0
-                      ? Math.max(6, Math.round((cat.amountPaise / topCat.amountPaise) * 100))
-                      : 0;
-                  return (
-                    <div key={cat.id} className="space-y-1">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="inline-flex items-center gap-2 font-semibold min-w-0 truncate">
-                          <span
-                            className="w-2.5 h-2.5 rounded-sm shrink-0"
-                            style={{ backgroundColor: cat.color }}
-                          />
-                          <span className="truncate">{cat.label}</span>
-                          <span className="font-mono-card text-[10px] text-[var(--text-faint)]">
-                            {cat.pct}%
-                          </span>
-                        </span>
-                        <span className="font-display font-bold tabular-nums shrink-0">
-                          {formatPaise(cat.amountPaise)}
-                        </span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-[var(--surface-tint)] overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all duration-300"
-                          style={{ width: `${barPct}%`, backgroundColor: cat.color }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-                {rows.length > 4 && (
-                  <button
-                    type="button"
-                    onClick={() => setCatShowAll((v) => !v)}
-                    className="w-full py-2 rounded-xl bg-[var(--surface-tint)] border border-[var(--border)] text-[11px] font-semibold text-[var(--gold-text)]"
+              <div className="flex-1 min-w-0 space-y-2">
+                {(catShowAll ? rows : rows.slice(0, 5)).map((cat) => (
+                  <div
+                    key={cat.id}
+                    className="flex items-center justify-between gap-2 text-xs"
                   >
-                    {catShowAll
-                      ? 'Show top 4'
-                      : `+ ${rows.length - 4} more categories · ${formatPaise(
-                          rows.slice(4).reduce((s, r) => s + r.amountPaise, 0),
-                        )}`}
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Option 3: Proportional Bento / Treemap Blocks */}
-            {catChartStyle === 'bento' && (
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  {rows.slice(0, 2).map((cat) => (
-                    <div
-                      key={cat.id}
-                      className="p-3 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border)] relative overflow-hidden"
-                    >
-                      <div
-                        className="absolute inset-x-0 top-0 h-1"
+                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
                         style={{ backgroundColor: cat.color }}
                       />
-                      <div className="flex items-center justify-between gap-1 text-[11px]">
-                        <span className="font-semibold text-[var(--text-muted)] truncate">
-                          {cat.label}
-                        </span>
-                        <span className="font-mono-card font-bold" style={{ color: cat.color }}>
-                          {cat.pct}%
-                        </span>
-                      </div>
-                      <div className="font-display text-base font-extrabold tabular-nums mt-1">
-                        {formatPaise(cat.amountPaise)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                {rows.length > 2 && (
-                  <div className="grid grid-cols-3 gap-2">
-                    {rows.slice(2).map((cat) => (
-                      <div
-                        key={cat.id}
-                        className="p-2.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] relative overflow-hidden min-w-0"
-                      >
-                        <div
-                          className="absolute inset-y-0 left-0 w-1"
-                          style={{ backgroundColor: cat.color }}
-                        />
-                        <div className="pl-1.5">
-                          <div className="text-[10px] font-semibold text-[var(--text-muted)] truncate">
-                            {cat.label} · {cat.pct}%
-                          </div>
-                          <div className="font-display text-xs font-bold tabular-nums mt-0.5 truncate">
-                            {formatRupees(Math.round(paiseToRupees(cat.amountPaise)), true)}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                      <span className="font-semibold truncate">{cat.label}</span>
+                      <span className="font-mono-card text-[10px] text-[var(--text-faint)] shrink-0">
+                        {cat.pct}%
+                      </span>
+                    </span>
+                    <span className="font-display font-bold tabular-nums shrink-0">
+                      {formatRupees(Math.round(paiseToRupees(cat.amountPaise)), true)}
+                    </span>
                   </div>
-                )}
-              </div>
-            )}
-
-            {/* Option 4: Stacked Bar + Uniform Single-Column List */}
-            {catChartStyle === 'list' && (
-              <div className="space-y-3">
-                <div className="h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-[var(--surface-tint)]">
-                  {rows.map((cat) => (
-                    <div
-                      key={cat.id}
-                      style={{
-                        width: `${Math.max(4, cat.pct)}%`,
-                        backgroundColor: cat.color,
-                      }}
-                    />
-                  ))}
-                </div>
-                <div className="divide-y divide-[var(--border)]">
-                  {(catShowAll ? rows : rows.slice(0, 5)).map((cat) => (
-                    <div
-                      key={cat.id}
-                      className="py-2 flex items-center justify-between gap-2 text-xs"
-                    >
-                      <span className="inline-flex items-center gap-2 min-w-0">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: cat.color }}
-                        />
-                        <span className="font-semibold truncate">{cat.label}</span>
-                        <span className="font-mono-card text-[10px] text-[var(--text-faint)]">
-                          {cat.pct}%
-                        </span>
-                      </span>
-                      <span className="font-display font-bold tabular-nums shrink-0">
-                        {formatPaise(cat.amountPaise)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                ))}
                 {rows.length > 5 && (
                   <button
                     type="button"
                     onClick={() => setCatShowAll((v) => !v)}
                     className="text-[11px] font-semibold text-[var(--gold-text)]"
                   >
-                    {catShowAll ? 'Show top 5' : `Show all (${rows.length})`}
+                    {catShowAll ? 'Show top 5' : `+${rows.length - 5} more`}
                   </button>
                 )}
               </div>
-            )}
+            </div>
           </section>
         );
       })()}
