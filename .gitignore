@@ -2,6 +2,9 @@ node_modules/
 dist/
 .DS_Store
 *.log
+*.jks
+*.keystore
+keystore.properties
 .wrangler/
 android/.gradle/
 android/build/
