@@ -192,214 +192,214 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          <div className="col-span-2">
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-              Merchant / Payee
-            </label>
-            <input
-              type="text"
-              value={merchant}
-              onChange={(e) => {
-                setMerchant(e.target.value);
-                if (e.target.value.trim() !== transaction.merchant) {
-                  setRememberRule(true);
-                }
-              }}
-              className="hisab-input w-full px-3.5 py-2.5 font-semibold"
-            />
+        {/* Core Transaction Details Card */}
+        <div className="rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border)] p-3.5 space-y-3">
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="col-span-2">
+              <label className="block eyebrow mb-1.5">Merchant / Payee</label>
+              <input
+                type="text"
+                value={merchant}
+                onChange={(e) => {
+                  setMerchant(e.target.value);
+                  if (e.target.value.trim() !== transaction.merchant) {
+                    setRememberRule(true);
+                  }
+                }}
+                className="hisab-input w-full px-3.5 py-2.5 text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="block eyebrow mb-1.5">Amount (₹)</label>
+              <input
+                type="number"
+                value={amountRupees}
+                onChange={(e) => setAmountRupees(e.target.value)}
+                className="hisab-input w-full px-3 py-2.5 text-sm font-display font-bold tabular-nums"
+              />
+            </div>
           </div>
+
           <div>
-            <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-              Amount (₹)
-            </label>
-            <input
-              type="number"
-              value={amountRupees}
-              onChange={(e) => setAmountRupees(e.target.value)}
-              className="hisab-input w-full px-3 py-2.5 font-display font-bold tabular-nums"
+            <label className="block eyebrow mb-1.5">Account / Card</label>
+            <CustomSelect
+              value={accountId}
+              onChange={(val) => setAccountId(val)}
+              sheetTitle="Account / Card"
+              options={[
+                ...sources.map((s) => ({
+                  value: s.sourceKey,
+                  label: s.nickname,
+                  sub: s.sourceKey,
+                })),
+                ...(accountId && !sources.some((s) => s.sourceKey === accountId)
+                  ? [{ value: accountId, label: accountId }]
+                  : []),
+              ]}
+              className="px-3 py-2.5 text-sm"
             />
           </div>
         </div>
 
-        <div>
-          <label className="block text-xs font-medium text-[var(--text-muted)] mb-1">
-            Account / Card
-          </label>
-          <CustomSelect
-            value={accountId}
-            onChange={(val) => setAccountId(val)}
-            sheetTitle="Account / Card"
-            options={[
-              ...sources.map((s) => ({
-                value: s.sourceKey,
-                label: s.nickname,
-                sub: s.sourceKey,
-              })),
-              ...(accountId && !sources.some((s) => s.sourceKey === accountId)
-                ? [{ value: accountId, label: accountId }]
-                : []),
-            ]}
-            className="px-3 py-2.5 text-sm"
-          />
-        </div>
-
-        {/* Collapsible Category */}
-        <div className="rounded-2xl bg-[var(--surface-tint)]/60 border border-[var(--border)] overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setCategoryOpen((o) => !o)}
-            className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left"
-            aria-expanded={categoryOpen}
-          >
-            <span className="text-xs font-semibold text-[var(--text-muted)]">Category</span>
-            <span className="inline-flex items-center gap-2 min-w-0">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text)] truncate">
-                {selectedCategoryMeta && (
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{ backgroundColor: selectedCategoryMeta.color }}
-                  />
-                )}
-                {selectedCategoryMeta?.shortLabel || category}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[var(--text-faint)] transition-transform duration-200 ${
-                  categoryOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </span>
-          </button>
-          {categoryOpen && (
-            <div className="p-3.5 flex flex-wrap gap-1.5 border-t border-[var(--border)]/60">
-              {CATEGORIES.map((c) => {
-                const active = category === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setCategory(c.id)}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                      active
-                        ? 'text-[#0B0C0F]'
-                        : 'bg-[var(--surface)] text-[var(--text-muted)] border border-[var(--border)]'
-                    }`}
-                    style={active ? { backgroundColor: c.color } : undefined}
-                  >
-                    {c.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Collapsible Financial Classification */}
-        <div className="rounded-2xl bg-[var(--surface-tint)]/60 border border-[var(--border)] overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setClassificationOpen((o) => !o)}
-            className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left"
-            aria-expanded={classificationOpen}
-          >
-            <span className="text-xs font-semibold text-[var(--text-muted)]">
-              Financial Classification
-            </span>
-            <span className="inline-flex items-center gap-2 min-w-0">
-              <span className="text-xs font-bold text-[var(--gold-text)] truncate">
-                {selectedEventLabel}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[var(--text-faint)] transition-transform duration-200 ${
-                  classificationOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </span>
-          </button>
-          {classificationOpen && (
-            <div className="p-3.5 flex flex-wrap gap-1.5 border-t border-[var(--border)]/60">
-              {EVENT_TYPE_OPTIONS.map((k) => {
-                const active = eventType === k.id;
-                return (
-                  <button
-                    key={k.id}
-                    type="button"
-                    onClick={() => setEventType(k.id)}
-                    className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition ${
-                      active
-                        ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-text)]'
-                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {k.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Collapsible Fixed Bill, Tags & Note Group */}
-        <div className="rounded-2xl bg-[var(--surface-tint)]/60 border border-[var(--border)] overflow-hidden">
-          <button
-            type="button"
-            onClick={() => setExtrasOpen((o) => !o)}
-            className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left"
-            aria-expanded={extrasOpen}
-          >
-            <span className="text-xs font-semibold text-[var(--text-muted)]">
-              Fixed Bill, Tags &amp; Note
-            </span>
-            <span className="inline-flex items-center gap-2 min-w-0">
-              <span className="text-xs font-semibold text-[var(--text)] truncate">
-                {extrasSummary}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[var(--text-faint)] transition-transform duration-200 ${
-                  extrasOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </span>
-          </button>
-          {extrasOpen && (
-            <div className="p-3.5 space-y-3 border-t border-[var(--border)]/60">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
-                <span className="text-xs text-[var(--text-muted)]">
-                  Count as Fixed Bill (Rent/EMI)
+        {/* Unified Collapsible Properties Card */}
+        <div className="rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border)] divide-y divide-[var(--border)] overflow-hidden">
+          {/* Category */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setCategoryOpen((o) => !o)}
+              className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-[var(--surface-tint)]/40 transition"
+              aria-expanded={categoryOpen}
+            >
+              <span className="text-xs font-semibold text-[var(--text-muted)]">Category</span>
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text)] truncate">
+                  {selectedCategoryMeta && (
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: selectedCategoryMeta.color }}
+                    />
+                  )}
+                  {selectedCategoryMeta?.shortLabel || category}
                 </span>
-                <ToggleSwitch checked={isFixed} onChange={setIsFixed} label="Fixed bill" />
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {VIBE_OPTIONS.map((v) => {
-                  const active = vibe === v.id;
+                <ChevronDown
+                  className={`w-4 h-4 text-[var(--text-faint)] transition-transform duration-200 ${
+                    categoryOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </span>
+            </button>
+            {categoryOpen && (
+              <div className="p-3.5 flex flex-wrap gap-1.5 bg-[var(--surface-tint)]/40 border-t border-[var(--border)]/60">
+                {CATEGORIES.map((c) => {
+                  const active = category === c.id;
                   return (
                     <button
-                      key={v.id}
+                      key={c.id}
                       type="button"
-                      onClick={() => setVibe(active ? null : v.id)}
-                      className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
+                      onClick={() => setCategory(c.id)}
+                      className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${
                         active
                           ? 'text-[#0B0C0F]'
                           : 'bg-[var(--surface)] text-[var(--text-muted)] border border-[var(--border)]'
                       }`}
-                      style={active ? { backgroundColor: v.color } : undefined}
+                      style={active ? { backgroundColor: c.color } : undefined}
                     >
-                      {v.label}
+                      {c.shortLabel}
                     </button>
                   );
                 })}
               </div>
+            )}
+          </div>
 
-              <input
-                type="text"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className="hisab-input w-full px-3.5 py-2 text-sm"
-                placeholder="Add a note (optional)"
-              />
-            </div>
-          )}
+          {/* Financial Classification */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setClassificationOpen((o) => !o)}
+              className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-[var(--surface-tint)]/40 transition"
+              aria-expanded={classificationOpen}
+            >
+              <span className="text-xs font-semibold text-[var(--text-muted)]">
+                Financial Classification
+              </span>
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <span className="text-xs font-bold text-[var(--gold-text)] truncate">
+                  {selectedEventLabel}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-[var(--text-faint)] transition-transform duration-200 ${
+                    classificationOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </span>
+            </button>
+            {classificationOpen && (
+              <div className="p-3.5 flex flex-wrap gap-1.5 bg-[var(--surface-tint)]/40 border-t border-[var(--border)]/60">
+                {EVENT_TYPE_OPTIONS.map((k) => {
+                  const active = eventType === k.id;
+                  return (
+                    <button
+                      key={k.id}
+                      type="button"
+                      onClick={() => setEventType(k.id)}
+                      className={`px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border transition ${
+                        active
+                          ? 'border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-text)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {k.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Fixed Bill, Tags & Note */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setExtrasOpen((o) => !o)}
+              className="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-[var(--surface-tint)]/40 transition"
+              aria-expanded={extrasOpen}
+            >
+              <span className="text-xs font-semibold text-[var(--text-muted)]">
+                Fixed Bill, Tags &amp; Note
+              </span>
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <span className="text-xs font-semibold text-[var(--text)] truncate">
+                  {extrasSummary}
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-[var(--text-faint)] transition-transform duration-200 ${
+                    extrasOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </span>
+            </button>
+            {extrasOpen && (
+              <div className="p-3.5 space-y-3 bg-[var(--surface-tint)]/40 border-t border-[var(--border)]/60">
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--surface)] border border-[var(--border)]">
+                  <span className="text-xs text-[var(--text-muted)]">
+                    Count as Fixed Bill (Rent/EMI)
+                  </span>
+                  <ToggleSwitch checked={isFixed} onChange={setIsFixed} label="Fixed bill" />
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {VIBE_OPTIONS.map((v) => {
+                    const active = vibe === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => setVibe(active ? null : v.id)}
+                        className={`px-3 py-1 rounded-full text-xs font-semibold transition ${
+                          active
+                            ? 'text-[#0B0C0F]'
+                            : 'bg-[var(--surface)] text-[var(--text-muted)] border border-[var(--border)]'
+                        }`}
+                        style={active ? { backgroundColor: v.color } : undefined}
+                      >
+                        {v.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <input
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  className="hisab-input w-full px-3.5 py-2 text-sm"
+                  placeholder="Add a note (optional)"
+                />
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--surface-tint)]">

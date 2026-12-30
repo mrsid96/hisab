@@ -168,31 +168,6 @@ export function PulseTab({
     return { rows, totalPaise };
   }, [ledger, pulse.monthKey]);
 
-  const recentCategories = useMemo(() => {
-    const seen = new Map<
-      string,
-      { id: string; label: string; color: string; lastAmountPaise: number; count: number }
-    >();
-    const monthTxs = ledger
-      .filter((tx) => toMonthKey(tx.transactionDate) === pulse.monthKey && eventCountsAsExpense(tx.type))
-      .sort((a, b) => b.transactionDate - a.transactionDate);
-    for (const tx of monthTxs) {
-      const meta = CATEGORIES.find((c) => c.id === tx.category) || CATEGORIES[CATEGORIES.length - 1];
-      const prev = seen.get(tx.category);
-      if (!prev) {
-        seen.set(tx.category, {
-          id: tx.category,
-          label: meta.shortLabel,
-          color: meta.color,
-          lastAmountPaise: tx.amount,
-          count: 1,
-        });
-      } else {
-        prev.count += 1;
-      }
-    }
-    return Array.from(seen.values()).slice(0, 6);
-  }, [ledger, pulse.monthKey]);
 
   const topMerchants = useMemo(() => {
     const map = new Map<string, { name: string; totalPaise: number; count: number }>();
@@ -416,36 +391,7 @@ export function PulseTab({
         </section>
       )}
 
-      {/* 3. Recent Categories */}
-      {recentCategories.length > 0 && (
-        <section className="cred-panel p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="eyebrow">Recent Categories</span>
-            <span className="font-mono-card text-[10px] text-[var(--text-faint)]">
-              Latest spends
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {recentCategories.map((cat) => (
-              <div
-                key={cat.id}
-                className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs"
-              >
-                <span
-                  className="w-2.5 h-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: cat.color }}
-                />
-                <span className="font-semibold">{cat.label}</span>
-                <span className="font-mono-card text-[10px] text-[var(--text-muted)] tabular-nums">
-                  {formatPaise(cat.lastAmountPaise)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 4. Expenses by Category Chart */}
+      {/* 3. Expenses by Category (Fluid Chip Grid + Stacked Bar) */}
       {monthlyCategoryChart.rows.length > 0 && (
         <section className="cred-panel p-4 space-y-3.5">
           <div className="flex items-center justify-between gap-2">
@@ -460,7 +406,7 @@ export function PulseTab({
             </span>
           </div>
 
-          <div className="h-3 rounded-full overflow-hidden flex gap-0.5 bg-[var(--surface-tint)]">
+          <div className="h-2.5 rounded-full overflow-hidden flex gap-0.5 bg-[var(--surface-tint)]">
             {monthlyCategoryChart.rows.map((cat) => (
               <div
                 key={cat.id}
@@ -473,38 +419,27 @@ export function PulseTab({
             ))}
           </div>
 
-          <div className="space-y-2.5 pt-0.5">
-            {monthlyCategoryChart.rows.map((cat) => {
-              const barPct =
-                monthlyCategoryChart.rows[0].amountPaise > 0
-                  ? Math.max(6, Math.round((cat.amountPaise / monthlyCategoryChart.rows[0].amountPaise) * 100))
-                  : 0;
-              return (
-                <div key={cat.id} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-2 font-semibold min-w-0 truncate">
-                      <span
-                        className="w-2.5 h-2.5 rounded-sm shrink-0"
-                        style={{ backgroundColor: cat.color }}
-                      />
-                      <span className="truncate">{cat.label}</span>
-                      <span className="font-mono-card text-[10px] text-[var(--text-faint)]">
-                        {cat.pct}%
-                      </span>
-                    </span>
-                    <span className="font-display font-bold tabular-nums shrink-0">
-                      {formatPaise(cat.amountPaise)}
-                    </span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-[var(--surface-tint)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{ width: `${barPct}%`, backgroundColor: cat.color }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+          <div className="flex flex-wrap gap-2">
+            {monthlyCategoryChart.rows.map((cat) => (
+              <div
+                key={cat.id}
+                className="flex-auto min-w-[calc(50%-0.25rem)] flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: cat.color }}
+                  />
+                  <span className="font-semibold truncate">{cat.label}</span>
+                  <span className="font-mono-card text-[10px] text-[var(--text-faint)] shrink-0">
+                    {cat.pct}%
+                  </span>
+                </span>
+                <span className="font-display font-bold tabular-nums shrink-0">
+                  {formatPaise(cat.amountPaise)}
+                </span>
+              </div>
+            ))}
           </div>
         </section>
       )}

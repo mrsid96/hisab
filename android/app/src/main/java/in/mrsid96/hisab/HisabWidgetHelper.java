@@ -95,7 +95,7 @@ public final class HisabWidgetHelper {
         } else if (mode == 5) {
             views = new RemoteViews(context.getPackageName(), R.layout.widget_hisab_1x1_spent);
             views.setTextViewText(R.id.widget_1x1_spent, spentSoFar);
-            views.setTextViewText(R.id.widget_1x1_cap, pctUsed + "% OF " + budgetCap);
+            views.setTextViewText(R.id.widget_1x1_cap, pctUsed + "% USED");
         } else if (mode == 6) {
             views = new RemoteViews(context.getPackageName(), R.layout.widget_hisab_1x1_left);
             views.setTextViewText(R.id.widget_1x1_left_label, "over".equals(paceStatus) ? "SPENT" : "LEFT");
@@ -114,7 +114,15 @@ public final class HisabWidgetHelper {
             views.setTextColor(R.id.widget_remaining, heroColor);
             views.setTextViewText(R.id.widget_cap_sub, capSub);
             views.setTextViewText(R.id.widget_spent_so_far, spentSoFar);
+            views.setTextViewText(R.id.widget_budget_cap, budgetCap);
             views.setTextViewText(R.id.widget_top_category, topCategory);
+            String paceLabel = "over".equals(paceStatus)
+                ? "OVER CAP"
+                : "watch".equals(paceStatus)
+                    ? "WATCH"
+                    : "ON TRACK";
+            views.setTextViewText(R.id.widget_pace_badge, paceLabel);
+            views.setTextColor(R.id.widget_pace_badge, heroColor);
             views.setTextViewText(R.id.widget_safe_per_day, safePerDay);
             views.setTextColor(R.id.widget_safe_per_day, safeColor);
             views.setTextViewText(R.id.widget_today, todaySpend);

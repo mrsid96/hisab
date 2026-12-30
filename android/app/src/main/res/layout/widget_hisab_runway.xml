@@ -55,7 +55,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- 2-Column Hero Row: Remaining (Left) | Spent So Far & Top Category (Right) -->
+    <!-- 2-Column Hero Row -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -78,7 +78,7 @@
                 android:maxLines="1"
                 android:text="₹35,000"
                 android:textColor="#F6F5F0"
-                android:textSize="24sp"
+                android:textSize="23sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -119,18 +119,8 @@
                 android:maxLines="1"
                 android:text="₹0"
                 android:textColor="#F6F5F0"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widget_top_category"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="No spends yet"
-                android:textColor="#9898A6"
-                android:textSize="9sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -144,115 +134,231 @@
         android:progress="0"
         android:progressDrawable="@drawable/widget_progress" />
 
-    <!-- 3-Column Bento Tiles: Safe / Day | Today | Est. End -->
+    <!-- 2x3 Bento Grid filling full 4x2 height cleanly -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="8dp"
-        android:orientation="horizontal">
+        android:layout_weight="1"
+        android:orientation="vertical">
 
+        <!-- Row 1: Safe/Day | Today | Est. End -->
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@drawable/widget_tile_bg"
-            android:orientation="vertical"
-            android:paddingLeft="9dp"
-            android:paddingTop="6dp"
-            android:paddingRight="8dp"
-            android:paddingBottom="6dp">
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.1"
-                android:maxLines="1"
-                android:text="SAFE / DAY"
-                android:textColor="#6E6E7D"
-                android:textSize="8sp"
-                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/widget_tile_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingLeft="9dp"
+                android:paddingRight="8dp">
 
-            <TextView
-                android:id="@+id/widget_safe_per_day"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="₹1,167"
-                android:textColor="#6EE7B7"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:maxLines="1"
+                    android:text="SAFE / DAY"
+                    android:textColor="#6E6E7D"
+                    android:textSize="8sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_safe_per_day"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="₹1,167"
+                    android:textColor="#6EE7B7"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/widget_tile_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingLeft="9dp"
+                android:paddingRight="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:maxLines="1"
+                    android:text="TODAY"
+                    android:textColor="#6E6E7D"
+                    android:textSize="8sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_today"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="₹0"
+                    android:textColor="#F6F5F0"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/widget_tile_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingLeft="9dp"
+                android:paddingRight="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:maxLines="1"
+                    android:text="EST. END"
+                    android:textColor="#6E6E7D"
+                    android:textSize="8sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_est_end"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="₹0"
+                    android:textColor="#F6F5F0"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
 
+        <!-- Row 2: Cap | Top Category | Pace -->
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
             android:layout_weight="1"
-            android:background="@drawable/widget_tile_bg"
-            android:orientation="vertical"
-            android:paddingLeft="9dp"
-            android:paddingTop="6dp"
-            android:paddingRight="8dp"
-            android:paddingBottom="6dp">
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.1"
-                android:maxLines="1"
-                android:text="TODAY"
-                android:textColor="#6E6E7D"
-                android:textSize="8sp"
-                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/widget_tile_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingLeft="9dp"
+                android:paddingRight="8dp">
 
-            <TextView
-                android:id="@+id/widget_today"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="₹0"
-                android:textColor="#F6F5F0"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:maxLines="1"
+                    android:text="MONTHLY CAP"
+                    android:textColor="#6E6E7D"
+                    android:textSize="8sp"
+                    android:textStyle="bold" />
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="6dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_tile_bg"
-            android:orientation="vertical"
-            android:paddingLeft="9dp"
-            android:paddingTop="6dp"
-            android:paddingRight="8dp"
-            android:paddingBottom="6dp">
+                <TextView
+                    android:id="@+id/widget_budget_cap"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="₹35,000"
+                    android:textColor="#E5C17B"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:letterSpacing="0.1"
-                android:maxLines="1"
-                android:text="EST. END"
-                android:textColor="#6E6E7D"
-                android:textSize="8sp"
-                android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/widget_tile_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingLeft="9dp"
+                android:paddingRight="8dp">
 
-            <TextView
-                android:id="@+id/widget_est_end"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="₹0"
-                android:textColor="#F6F5F0"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:maxLines="1"
+                    android:text="TOP CATEGORY"
+                    android:textColor="#6E6E7D"
+                    android:textSize="8sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_top_category"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="No spends yet"
+                    android:textColor="#F6F5F0"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/widget_tile_bg"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingLeft="9dp"
+                android:paddingRight="8dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:maxLines="1"
+                    android:text="PACE"
+                    android:textColor="#6E6E7D"
+                    android:textSize="8sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_pace_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="ON TRACK"
+                    android:textColor="#6EE7B7"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>
