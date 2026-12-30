@@ -165,7 +165,7 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
               type="button"
               disabled={saving}
               onClick={handleDelete}
-              className="rounded-full p-2 bg-[var(--rose-soft)] border border-[var(--rose)]/30 text-[var(--rose-text)] disabled:opacity-60"
+              className="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[var(--rose-soft)] border border-[var(--rose)]/30 text-[var(--rose-text)] disabled:opacity-60"
               aria-label="Delete transaction"
             >
               <Trash2 className="w-4 h-4" />
@@ -173,7 +173,7 @@ export function TransactionModal({ transaction, sources, onClose }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full p-2 bg-[var(--surface-tint)] text-[var(--text-muted)]"
+              className="w-9 h-9 rounded-full inline-flex items-center justify-center bg-[var(--surface-tint)] border border-[var(--border)] text-[var(--text-muted)]"
               aria-label="Close"
             >
               <X className="w-4 h-4" />
