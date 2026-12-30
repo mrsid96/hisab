@@ -129,8 +129,13 @@ export function PulseTab({
       .filter(
         (tx) =>
           toMonthKey(tx.transactionDate) === pulse.monthKey &&
-          tx.accountId === inspectSource.sourceKey &&
-          tx.type !== 'failed',
+          (tx.accountId || 'UNKNOWN') === inspectSource.sourceKey &&
+          tx.type !== 'failed' &&
+          tx.type !== 'transfer' &&
+          tx.type !== 'cc_payment' &&
+          tx.type !== 'cash_withdrawal' &&
+          tx.type !== 'income' &&
+          tx.type !== 'loan_disbursement',
       )
       .sort((a, b) => b.transactionDate - a.transactionDate);
   }, [inspectSource, ledger, pulse.monthKey]);

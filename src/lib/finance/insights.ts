@@ -258,7 +258,9 @@ export function calculateSourceBreakdownsFromLedger(
       meta?.nickname ||
       (meta?.accountLast4
         ? `${meta.bankName} ${meta.type === 'credit_card' ? 'Card ' : ''}••${meta.accountLast4}`
-        : key);
+        : key === 'UNKNOWN'
+          ? 'Unassigned Account'
+          : key);
     list.push({
       sourceKey: key,
       label,

@@ -501,62 +501,47 @@ export function SettingsPage({
                 {visibleSources.map((src) => {
                   const stats = breakdownMap.get(src.sourceKey);
                   return (
-                    <div
+                    <button
                       key={src.sourceKey}
-                      className="p-3.5 pl-4 flex items-center justify-between gap-2 relative hover:bg-[var(--surface-tint)]/60 transition"
+                      type="button"
+                      onClick={() => openEditSourceSheet(src)}
+                      className="w-full p-3.5 pl-4 flex items-center justify-between gap-3 text-left relative hover:bg-[var(--surface-tint)]/60 transition"
                     >
                       <div
                         className="absolute left-0 top-0 bottom-0 w-1"
                         style={{ backgroundColor: src.color }}
                       />
-                      <button
-                        type="button"
-                        onClick={() => openEditSourceSheet(src)}
-                        className="flex-1 min-w-0 flex items-center justify-between gap-3 text-left"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span
-                            className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-[var(--surface-tint)]"
-                            style={{ color: src.color }}
-                          >
-                            {src.type === 'credit_card' ? (
-                              <CreditCard className="w-4 h-4" />
-                            ) : src.type === 'cash' || src.type === 'wallet' ? (
-                              <Wallet className="w-4 h-4" />
-                            ) : (
-                              <Landmark className="w-4 h-4" />
-                            )}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="text-xs font-semibold truncate">{src.nickname}</div>
-                            <div className="font-mono-card text-[10px] text-[var(--text-faint)] truncate">
-                              {src.sourceKey}
-                              {src.monthlyLimit ? ` · Cap ${formatRupees(src.monthlyLimit)}` : ''}
-                            </div>
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 bg-[var(--surface-tint)]"
+                          style={{ color: src.color }}
+                        >
+                          {src.type === 'credit_card' ? (
+                            <CreditCard className="w-4 h-4" />
+                          ) : src.type === 'cash' || src.type === 'wallet' ? (
+                            <Wallet className="w-4 h-4" />
+                          ) : (
+                            <Landmark className="w-4 h-4" />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold truncate">{src.nickname}</div>
+                          <div className="font-mono-card text-[10px] text-[var(--text-faint)] truncate">
+                            {src.sourceKey}
+                            {src.monthlyLimit ? ` · Cap ${formatRupees(src.monthlyLimit)}` : ''}
                           </div>
                         </div>
+                      </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
-                          {stats && (
-                            <span className="font-display text-xs font-bold tabular-nums text-[var(--text-muted)]">
-                              {formatRupees(stats.netSpent)}
-                            </span>
-                          )}
-                          <Pencil className="w-3.5 h-3.5 text-[var(--text-faint)]" />
-                        </div>
-                      </button>
-
-                      {src.sourceKey !== 'CASH-WALLET' && (
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteSource(src)}
-                          className="p-1.5 rounded-lg text-[var(--text-faint)] hover:text-[var(--rose-text)] hover:bg-[var(--rose-soft)]/50 shrink-0"
-                          aria-label={`Delete ${src.nickname}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {stats && (
+                          <span className="font-display text-xs font-bold tabular-nums text-[var(--text-muted)]">
+                            {formatRupees(stats.netSpent)}
+                          </span>
+                        )}
+                        <Pencil className="w-3.5 h-3.5 text-[var(--text-faint)]" />
+                      </div>
+                    </button>
                   );
                 })}
               </div>
